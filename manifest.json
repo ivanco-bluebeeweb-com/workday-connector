@@ -1,0 +1,3999 @@
+{
+  "manifest_schema_version": 3,
+  "sdk_version": "5.11.0",
+  "app_id": "workday-connector",
+  "version": "0.1.0",
+  "name": "Workday",
+  "description": "Connect your own Workday tenant through a tenant-authorized REST OAuth client or optional Workday Web Services credentials. Inspect allowed resources, workers, organizations, reports and business-process events; run explicit approved actions and safe operational summaries.",
+  "icon": "icon.svg",
+  "actions_explicit": true,
+  "system": false,
+  "capabilities": [
+    "workday:read",
+    "workday:write"
+  ],
+  "tools": [
+    {
+      "name": "connect_workday",
+      "description": "Connect a Workday tenant through REST OAuth client credentials or Workday Web Services (WWS), after validating the configured HTTPS endpoint and credentials.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "workday.provider.connected"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "label": {
+            "default": "",
+            "description": "Friendly tenant label, e.g. 'Acme Production'.",
+            "title": "Label",
+            "type": "string"
+          },
+          "api_mode": {
+            "default": "rest_oauth",
+            "description": "Connection mode: REST OAuth client credentials or Workday Web Services (WWS).",
+            "enum": [
+              "rest_oauth",
+              "wws"
+            ],
+            "title": "Api Mode",
+            "type": "string"
+          },
+          "api_base_url": {
+            "default": "",
+            "description": "HTTPS Workday REST API base URL supplied by the tenant administrator. Required for REST OAuth mode.",
+            "title": "Api Base Url",
+            "type": "string"
+          },
+          "token_url": {
+            "default": "",
+            "description": "HTTPS OAuth token URL supplied by the Workday tenant administrator. Required for REST OAuth mode.",
+            "title": "Token Url",
+            "type": "string"
+          },
+          "client_id": {
+            "default": "",
+            "description": "OAuth client ID for the tenant-authorized Workday API client.",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "client_secret": {
+            "default": "",
+            "description": "OAuth client secret for the tenant-authorized Workday API client.",
+            "title": "Client Secret",
+            "type": "string"
+          },
+          "scope": {
+            "default": "",
+            "description": "Optional OAuth scopes exactly configured for the tenant client.",
+            "title": "Scope",
+            "type": "string"
+          },
+          "probe_resource_path": {
+            "default": "",
+            "description": "Optional safe relative REST path to verify after token retrieval, e.g. '/workers'.",
+            "title": "Probe Resource Path",
+            "type": "string"
+          },
+          "wws_base_url": {
+            "default": "",
+            "description": "HTTPS Workday Web Services base URL. Required for WWS mode.",
+            "title": "Wws Base Url",
+            "type": "string"
+          },
+          "wws_username": {
+            "default": "",
+            "description": "Integration System User name for WWS mode.",
+            "title": "Wws Username",
+            "type": "string"
+          },
+          "wws_password": {
+            "default": "",
+            "description": "Integration System User password for WWS mode.",
+            "title": "Wws Password",
+            "type": "string"
+          }
+        },
+        "title": "ConnectWorkdayParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "api_mode": {
+            "default": "",
+            "title": "Api Mode",
+            "type": "string"
+          },
+          "api_base_url": {
+            "default": "",
+            "title": "Api Base Url",
+            "type": "string"
+          },
+          "connected": {
+            "default": false,
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "title": "WorkdayConnection",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.connect_workday",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "disconnect_workday",
+      "description": "Disconnect one Workday tenant: deletes only the credentials saved in Imperal. Nothing is changed in Workday.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "workday.provider.disconnected"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "ConnectionRefParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "deleted": {
+            "default": false,
+            "title": "Deleted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "DeleteResult",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.disconnect_workday",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "list_connections",
+      "description": "List saved Workday tenant connections without exposing OAuth or WWS credentials.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {},
+        "title": "NoParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "WorkdayConnection": {
+            "properties": {
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "title": {
+                "default": "",
+                "title": "Title",
+                "type": "string"
+              },
+              "kind": {
+                "default": "",
+                "title": "Kind",
+                "type": "string"
+              },
+              "subtitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Subtitle"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Description"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Status"
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Url"
+              },
+              "label": {
+                "default": "",
+                "title": "Label",
+                "type": "string"
+              },
+              "api_mode": {
+                "default": "",
+                "title": "Api Mode",
+                "type": "string"
+              },
+              "api_base_url": {
+                "default": "",
+                "title": "Api Base Url",
+                "type": "string"
+              },
+              "connected": {
+                "default": false,
+                "title": "Connected",
+                "type": "boolean"
+              },
+              "detail": {
+                "default": "",
+                "title": "Detail",
+                "type": "string"
+              }
+            },
+            "title": "WorkdayConnection",
+            "type": "object",
+            "x-sdl": "entity"
+          }
+        },
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "connections": {
+            "items": {
+              "$ref": "#/$defs/WorkdayConnection"
+            },
+            "title": "Connections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "ConnectionList",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.list_connections",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "get_workday_capabilities",
+      "description": "Probe allowed tenant REST resource paths without changing Workday. Use this after connection to distinguish a denied or unavailable domain from an empty result.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "resource_paths": {
+            "description": "Optional safe relative REST paths to probe. Empty checks only saved connection readiness.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 25,
+            "title": "Resource Paths",
+            "type": "array"
+          }
+        },
+        "title": "CapabilityProbeParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "Capability": {
+            "properties": {
+              "id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "title": "Id"
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              },
+              "kind": {
+                "default": "",
+                "title": "Kind",
+                "type": "string"
+              },
+              "subtitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Subtitle"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Description"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Status"
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Url"
+              },
+              "resource_path": {
+                "default": "",
+                "title": "Resource Path",
+                "type": "string"
+              },
+              "available": {
+                "default": false,
+                "title": "Available",
+                "type": "boolean"
+              },
+              "status_code": {
+                "default": 0,
+                "title": "Status Code",
+                "type": "integer"
+              },
+              "detail": {
+                "default": "",
+                "title": "Detail",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title"
+            ],
+            "title": "Capability",
+            "type": "object",
+            "x-sdl": "entity"
+          }
+        },
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "connection_id": {
+            "default": "",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "api_mode": {
+            "default": "",
+            "title": "Api Mode",
+            "type": "string"
+          },
+          "capabilities": {
+            "items": {
+              "$ref": "#/$defs/Capability"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "CapabilityReport",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.get_workday_capabilities",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "list_workday_records",
+      "description": "List records from one tenant-approved Workday REST resource path. Use get_workday_capabilities first when the resource has not been verified.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "resource_path": {
+            "description": "Tenant-approved relative REST resource path, e.g. '/workers'.",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "query": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional scalar query parameters for the Workday resource.",
+            "title": "Query",
+            "type": "object"
+          }
+        },
+        "required": [
+          "resource_path"
+        ],
+        "title": "RestResourceParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "WorkdayRecord": {
+            "properties": {
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "title": {
+                "default": "",
+                "title": "Title",
+                "type": "string"
+              },
+              "kind": {
+                "default": "",
+                "title": "Kind",
+                "type": "string"
+              },
+              "subtitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Subtitle"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Description"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Status"
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Url"
+              },
+              "resource_path": {
+                "default": "",
+                "title": "Resource Path",
+                "type": "string"
+              },
+              "fields": {
+                "additionalProperties": true,
+                "title": "Fields",
+                "type": "object"
+              }
+            },
+            "title": "WorkdayRecord",
+            "type": "object",
+            "x-sdl": "entity"
+          }
+        },
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "resource_path": {
+            "default": "",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/WorkdayRecord"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "default": 0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "WorkdayRecordList",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.list_workday_records",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "get_workday_record",
+      "description": "Read one record from a tenant-approved Workday REST resource path.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "resource_path": {
+            "description": "Tenant-approved relative REST resource path, e.g. '/workers'.",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "query": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional scalar query parameters for the Workday resource.",
+            "title": "Query",
+            "type": "object"
+          },
+          "record_id": {
+            "description": "Record identifier appended to the approved resource path.",
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_path",
+          "record_id"
+        ],
+        "title": "GetRestRecordParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "resource_path": {
+            "default": "",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": true,
+            "title": "Fields",
+            "type": "object"
+          }
+        },
+        "title": "WorkdayRecord",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.get_workday_record",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "create_workday_record",
+      "description": "Create one record in a tenant-approved Workday REST resource. Provide only a resource path and JSON shape documented for your tenant.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "workday.record.created"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "resource_path": {
+            "description": "Tenant-approved relative REST resource path, e.g. '/workers'.",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "query": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional scalar query parameters for the Workday resource.",
+            "title": "Query",
+            "type": "object"
+          },
+          "data": {
+            "additionalProperties": true,
+            "description": "JSON body accepted by this tenant's Workday resource schema.",
+            "title": "Data",
+            "type": "object"
+          }
+        },
+        "required": [
+          "resource_path",
+          "data"
+        ],
+        "title": "CreateRestRecordParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "resource_path": {
+            "default": "",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": true,
+            "title": "Fields",
+            "type": "object"
+          }
+        },
+        "title": "WorkdayRecord",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.create_workday_record",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "update_workday_record",
+      "description": "Update selected fields of one Workday record in a tenant-approved REST resource.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "workday.record.updated"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "resource_path": {
+            "description": "Tenant-approved relative REST resource path, e.g. '/workers'.",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "query": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional scalar query parameters for the Workday resource.",
+            "title": "Query",
+            "type": "object"
+          },
+          "record_id": {
+            "description": "Record identifier appended to the approved resource path.",
+            "title": "Record Id",
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": true,
+            "description": "JSON fields to update. Omitted fields are not changed.",
+            "title": "Data",
+            "type": "object"
+          }
+        },
+        "required": [
+          "resource_path",
+          "record_id",
+          "data"
+        ],
+        "title": "UpdateRestRecordParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "resource_path": {
+            "default": "",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": true,
+            "title": "Fields",
+            "type": "object"
+          }
+        },
+        "title": "WorkdayRecord",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.update_workday_record",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "delete_workday_record",
+      "description": "Permanently delete one Workday record only where the tenant-approved REST resource supports deletion.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "workday.record.deleted"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "resource_path": {
+            "description": "Tenant-approved relative REST resource path, e.g. '/workers'.",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "query": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional scalar query parameters for the Workday resource.",
+            "title": "Query",
+            "type": "object"
+          },
+          "record_id": {
+            "description": "Record identifier appended to the approved resource path.",
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_path",
+          "record_id"
+        ],
+        "title": "DeleteRestRecordParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "deleted": {
+            "default": false,
+            "title": "Deleted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "DeleteResult",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.delete_workday_record",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "list_workers",
+      "description": "List Workers from the tenant-confirmed Workers REST collection. Supports tenant-specific filtering without assuming a universal Workday URL.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "resource_path": {
+            "default": "/workers",
+            "description": "Tenant-confirmed Workers collection path. Default is '/workers'; change it if this tenant uses another documented path.",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "query": {
+            "default": "",
+            "description": "Optional tenant-supported worker search/filter expression.",
+            "title": "Query",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Maximum worker records to return (1–200).",
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "ListWorkersParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "WorkdayRecord": {
+            "properties": {
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "title": {
+                "default": "",
+                "title": "Title",
+                "type": "string"
+              },
+              "kind": {
+                "default": "",
+                "title": "Kind",
+                "type": "string"
+              },
+              "subtitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Subtitle"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Description"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Status"
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Url"
+              },
+              "resource_path": {
+                "default": "",
+                "title": "Resource Path",
+                "type": "string"
+              },
+              "fields": {
+                "additionalProperties": true,
+                "title": "Fields",
+                "type": "object"
+              }
+            },
+            "title": "WorkdayRecord",
+            "type": "object",
+            "x-sdl": "entity"
+          }
+        },
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "resource_path": {
+            "default": "",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/WorkdayRecord"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "default": 0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "WorkdayRecordList",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.list_workers",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "list_organizations",
+      "description": "List organizations from the tenant-confirmed Workday REST collection.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "resource_path": {
+            "default": "/organizations",
+            "description": "Tenant-confirmed organizations collection path. Default is '/organizations'.",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Maximum organization records to return (1–200).",
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "ListOrganizationsParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "WorkdayRecord": {
+            "properties": {
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "title": {
+                "default": "",
+                "title": "Title",
+                "type": "string"
+              },
+              "kind": {
+                "default": "",
+                "title": "Kind",
+                "type": "string"
+              },
+              "subtitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Subtitle"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Description"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Status"
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Url"
+              },
+              "resource_path": {
+                "default": "",
+                "title": "Resource Path",
+                "type": "string"
+              },
+              "fields": {
+                "additionalProperties": true,
+                "title": "Fields",
+                "type": "object"
+              }
+            },
+            "title": "WorkdayRecord",
+            "type": "object",
+            "x-sdl": "entity"
+          }
+        },
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "resource_path": {
+            "default": "",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/WorkdayRecord"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "default": 0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "WorkdayRecordList",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.list_organizations",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "list_business_process_events",
+      "description": "List Workday Business Process events, optionally filtered by a tenant-supported status such as pending.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "resource_path": {
+            "default": "/business-process-events",
+            "description": "Tenant-confirmed Business Process events collection path.",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "status": {
+            "default": "",
+            "description": "Optional tenant-supported event status filter, e.g. 'pending'.",
+            "title": "Status",
+            "type": "string"
+          },
+          "limit": {
+            "default": 100,
+            "description": "Maximum events to return (1–200).",
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "ListBusinessProcessEventsParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "BusinessProcessEvent": {
+            "properties": {
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "title": {
+                "default": "",
+                "title": "Title",
+                "type": "string"
+              },
+              "kind": {
+                "default": "",
+                "title": "Kind",
+                "type": "string"
+              },
+              "subtitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Subtitle"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Description"
+              },
+              "status": {
+                "default": "",
+                "title": "Status",
+                "type": "string"
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Url"
+              },
+              "resource_path": {
+                "default": "",
+                "title": "Resource Path",
+                "type": "string"
+              },
+              "fields": {
+                "additionalProperties": true,
+                "title": "Fields",
+                "type": "object"
+              },
+              "available_actions": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Available Actions",
+                "type": "array"
+              }
+            },
+            "title": "BusinessProcessEvent",
+            "type": "object",
+            "x-sdl": "entity"
+          }
+        },
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/BusinessProcessEvent"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "default": 0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "BusinessProcessEventList",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.list_business_process_events",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "get_business_process_event",
+      "description": "Read one Workday Business Process event, including its tenant-returned available actions.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "resource_path": {
+            "default": "/business-process-events",
+            "description": "Tenant-confirmed Business Process event collection path.",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "event_id": {
+            "description": "Explicit Workday Business Process event identifier.",
+            "title": "Event Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id"
+        ],
+        "title": "GetBusinessProcessEventParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "default": "",
+            "title": "Status",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "resource_path": {
+            "default": "",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": true,
+            "title": "Fields",
+            "type": "object"
+          },
+          "available_actions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Available Actions",
+            "type": "array"
+          }
+        },
+        "title": "BusinessProcessEvent",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.get_business_process_event",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "execute_business_process_action",
+      "description": "Execute one explicit Workday Business Process action (approve, deny, send back, reassign, submit). The event must expose that action as available first.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "workday.business_process.actioned"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "resource_path": {
+            "default": "/business-process-events",
+            "description": "Tenant-confirmed Business Process event collection path.",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "event_id": {
+            "description": "Explicit Workday Business Process event identifier.",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "action": {
+            "description": "Explicit Workday action. It must be available for this exact event in the tenant.",
+            "enum": [
+              "approve",
+              "deny",
+              "send_back",
+              "reassign",
+              "submit"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "comment": {
+            "default": "",
+            "description": "Optional human rationale recorded with the Workday action.",
+            "maxLength": 4000,
+            "title": "Comment",
+            "type": "string"
+          },
+          "assignee_id": {
+            "default": "",
+            "description": "Required only for a reassign action when the tenant schema requires an assignee.",
+            "title": "Assignee Id",
+            "type": "string"
+          },
+          "action_path": {
+            "default": "",
+            "description": "Optional tenant-confirmed relative action path. If empty, the connector uses '/{event_id}/actions/{action}'.",
+            "title": "Action Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "action"
+        ],
+        "title": "ExecuteBusinessProcessActionParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "success": {
+            "default": false,
+            "title": "Success",
+            "type": "boolean"
+          },
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": true,
+            "title": "Fields",
+            "type": "object"
+          }
+        },
+        "title": "ActionOutcome",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.execute_business_process_action",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "invoke_workday_wws_operation",
+      "description": "Invoke one tenant-confirmed Workday Web Services SOAP operation with an explicit bounded XML payload. This connector does not infer service names or XML contracts.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "workday.wws.operation_invoked"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "service_path": {
+            "description": "Relative tenant-confirmed WWS service/version path.",
+            "title": "Service Path",
+            "type": "string"
+          },
+          "xml_body": {
+            "description": "Complete SOAP XML request body for the approved WWS operation (max 250 KB).",
+            "maxLength": 250000,
+            "minLength": 1,
+            "title": "Xml Body",
+            "type": "string"
+          },
+          "soap_action": {
+            "default": "",
+            "description": "Optional SOAPAction header required by the WWS operation.",
+            "maxLength": 500,
+            "title": "Soap Action",
+            "type": "string"
+          }
+        },
+        "required": [
+          "service_path",
+          "xml_body"
+        ],
+        "title": "InvokeWwsOperationParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "service_path": {
+            "default": "",
+            "title": "Service Path",
+            "type": "string"
+          },
+          "response": {
+            "default": "",
+            "title": "Response",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "WwsOperationResult",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.invoke_workday_wws_operation",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "run_workday_report",
+      "description": "Run a tenant-approved Workday REST or RaaS report path and return normalized rows, capped to a safe requested maximum.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "report_path": {
+            "description": "Tenant-approved relative REST or RaaS report path.",
+            "title": "Report Path",
+            "type": "string"
+          },
+          "query": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional report parameters accepted by the tenant.",
+            "title": "Query",
+            "type": "object"
+          },
+          "max_rows": {
+            "default": 200,
+            "description": "Maximum rows retained in Imperal response (1–1000).",
+            "maximum": 1000,
+            "minimum": 1,
+            "title": "Max Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "report_path"
+        ],
+        "title": "RunWorkdayReportParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "WorkdayRecord": {
+            "properties": {
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "title": {
+                "default": "",
+                "title": "Title",
+                "type": "string"
+              },
+              "kind": {
+                "default": "",
+                "title": "Kind",
+                "type": "string"
+              },
+              "subtitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Subtitle"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Description"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Status"
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Url"
+              },
+              "resource_path": {
+                "default": "",
+                "title": "Resource Path",
+                "type": "string"
+              },
+              "fields": {
+                "additionalProperties": true,
+                "title": "Fields",
+                "type": "object"
+              }
+            },
+            "title": "WorkdayRecord",
+            "type": "object",
+            "x-sdl": "entity"
+          }
+        },
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "resource_path": {
+            "default": "",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/WorkdayRecord"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "default": 0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "WorkdayRecordList",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.run_workday_report",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "audit_workday_access",
+      "description": "Build a non-destructive access audit across explicitly named tenant resource paths, showing which domains are accessible, denied or unavailable.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "resource_paths": {
+            "description": "Safe relative paths to assess. Defaults are common Workday concepts and remain tenant-verified.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 25,
+            "title": "Resource Paths",
+            "type": "array"
+          }
+        },
+        "title": "AuditWorkdayAccessParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "Capability": {
+            "properties": {
+              "id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "title": "Id"
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              },
+              "kind": {
+                "default": "",
+                "title": "Kind",
+                "type": "string"
+              },
+              "subtitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Subtitle"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Description"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Status"
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Url"
+              },
+              "resource_path": {
+                "default": "",
+                "title": "Resource Path",
+                "type": "string"
+              },
+              "available": {
+                "default": false,
+                "title": "Available",
+                "type": "boolean"
+              },
+              "status_code": {
+                "default": 0,
+                "title": "Status Code",
+                "type": "integer"
+              },
+              "detail": {
+                "default": "",
+                "title": "Detail",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title"
+            ],
+            "title": "Capability",
+            "type": "object",
+            "x-sdl": "entity"
+          }
+        },
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "connection_id": {
+            "default": "",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/$defs/Capability"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "available_count": {
+            "default": 0,
+            "title": "Available Count",
+            "type": "integer"
+          },
+          "unavailable_count": {
+            "default": 0,
+            "title": "Unavailable Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "AccessAudit",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.audit_workday_access",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "get_pending_approval_queue",
+      "description": "Build a normalized queue of pending Workday Business Process events from a tenant-confirmed event resource. No approval is taken by this read-only action.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "resource_path": {
+            "default": "/business-process-events",
+            "description": "Tenant-confirmed Business Process events collection path.",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "status": {
+            "default": "",
+            "description": "Optional tenant-supported event status filter, e.g. 'pending'.",
+            "title": "Status",
+            "type": "string"
+          },
+          "limit": {
+            "default": 100,
+            "description": "Maximum events to return (1–200).",
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "ListBusinessProcessEventsParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "BusinessProcessEvent": {
+            "properties": {
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "title": {
+                "default": "",
+                "title": "Title",
+                "type": "string"
+              },
+              "kind": {
+                "default": "",
+                "title": "Kind",
+                "type": "string"
+              },
+              "subtitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Subtitle"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Description"
+              },
+              "status": {
+                "default": "",
+                "title": "Status",
+                "type": "string"
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Url"
+              },
+              "resource_path": {
+                "default": "",
+                "title": "Resource Path",
+                "type": "string"
+              },
+              "fields": {
+                "additionalProperties": true,
+                "title": "Fields",
+                "type": "object"
+              },
+              "available_actions": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Available Actions",
+                "type": "array"
+              }
+            },
+            "title": "BusinessProcessEvent",
+            "type": "object",
+            "x-sdl": "entity"
+          }
+        },
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/BusinessProcessEvent"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "default": 0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "ApprovalQueue",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.get_pending_approval_queue",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "get_worker_completeness_report",
+      "description": "Flag returned worker records missing tenant-chosen non-sensitive profile fields. Never use this for compensation, banking, government ID or medical data.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "resource_path": {
+            "default": "/workers",
+            "description": "Tenant-confirmed Workers collection path. Default is '/workers'; change it if this tenant uses another documented path.",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "query": {
+            "default": "",
+            "description": "Optional tenant-supported worker search/filter expression.",
+            "title": "Query",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Maximum worker records to return (1–200).",
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "required_fields": {
+            "description": "Non-sensitive field names expected on each returned worker. Do not use compensation, banking, government ID, or medical fields.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Required Fields",
+            "type": "array"
+          }
+        },
+        "title": "WorkerCompletenessParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "WorkerCompletenessRow": {
+            "properties": {
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "title": {
+                "default": "",
+                "title": "Title",
+                "type": "string"
+              },
+              "kind": {
+                "default": "",
+                "title": "Kind",
+                "type": "string"
+              },
+              "subtitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Subtitle"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Description"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Status"
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Url"
+              },
+              "missing_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Missing Fields",
+                "type": "array"
+              }
+            },
+            "title": "WorkerCompletenessRow",
+            "type": "object",
+            "x-sdl": "entity"
+          }
+        },
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "scanned": {
+            "default": 0,
+            "title": "Scanned",
+            "type": "integer"
+          },
+          "incomplete": {
+            "items": {
+              "$ref": "#/$defs/WorkerCompletenessRow"
+            },
+            "title": "Incomplete",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "WorkerCompletenessReport",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.get_worker_completeness_report",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "get_org_change_summary",
+      "description": "Summarize organization records from a tenant-confirmed collection, optionally using its supported changed-since filter.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "resource_path": {
+            "default": "/organizations",
+            "description": "Tenant-confirmed organizations collection path. Default is '/organizations'.",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Maximum organization records to return (1–200).",
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "changed_since": {
+            "default": "",
+            "description": "Optional tenant-supported ISO 8601 changed-since filter.",
+            "title": "Changed Since",
+            "type": "string"
+          }
+        },
+        "title": "OrgChangeSummaryParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "WorkdayRecord": {
+            "properties": {
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "title": {
+                "default": "",
+                "title": "Title",
+                "type": "string"
+              },
+              "kind": {
+                "default": "",
+                "title": "Kind",
+                "type": "string"
+              },
+              "subtitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Subtitle"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Description"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Status"
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Url"
+              },
+              "resource_path": {
+                "default": "",
+                "title": "Resource Path",
+                "type": "string"
+              },
+              "fields": {
+                "additionalProperties": true,
+                "title": "Fields",
+                "type": "object"
+              }
+            },
+            "title": "WorkdayRecord",
+            "type": "object",
+            "x-sdl": "entity"
+          }
+        },
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "total": {
+            "default": 0,
+            "title": "Total",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/WorkdayRecord"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "OrgChangeSummary",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.get_org_change_summary",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    },
+    {
+      "name": "bulk_update_workday_records",
+      "description": "Update 1–100 explicit Workday records in the same tenant-approved REST resource. Continues after individual failures and returns every outcome.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "workday.records.bulk_updated"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "$defs": {
+          "BulkWorkdayItem": {
+            "properties": {
+              "record_id": {
+                "description": "Explicit target record ID.",
+                "title": "Record Id",
+                "type": "string"
+              },
+              "data": {
+                "additionalProperties": true,
+                "description": "JSON patch data for this record.",
+                "title": "Data",
+                "type": "object"
+              }
+            },
+            "required": [
+              "record_id",
+              "data"
+            ],
+            "title": "BulkWorkdayItem",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional saved Workday connection ID. Omit to use the first connected tenant.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "resource_path": {
+            "description": "Tenant-approved relative REST resource path, e.g. '/workers'.",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "query": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional scalar query parameters for the Workday resource.",
+            "title": "Query",
+            "type": "object"
+          },
+          "items": {
+            "description": "1–100 explicit records to update. Each result is returned separately.",
+            "items": {
+              "$ref": "#/$defs/BulkWorkdayItem"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "resource_path",
+          "items"
+        ],
+        "title": "BulkUpdateWorkdayRecordsParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "WorkdayRecord": {
+            "properties": {
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "title": {
+                "default": "",
+                "title": "Title",
+                "type": "string"
+              },
+              "kind": {
+                "default": "",
+                "title": "Kind",
+                "type": "string"
+              },
+              "subtitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Subtitle"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Description"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Status"
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Url"
+              },
+              "resource_path": {
+                "default": "",
+                "title": "Resource Path",
+                "type": "string"
+              },
+              "fields": {
+                "additionalProperties": true,
+                "title": "Fields",
+                "type": "object"
+              }
+            },
+            "title": "WorkdayRecord",
+            "type": "object",
+            "x-sdl": "entity"
+          }
+        },
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "default": "",
+            "title": "Kind",
+            "type": "string"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subtitle"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "resource_path": {
+            "default": "",
+            "title": "Resource Path",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/WorkdayRecord"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "default": 0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "WorkdayRecordList",
+        "type": "object",
+        "x-sdl": "entity"
+      },
+      "event": "workday-connector.bulk_update_workday_records",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "workday"
+    }
+  ],
+  "signals": [],
+  "schedules": [],
+  "required_scopes": [],
+  "icon_size_bytes": 698,
+  "lifecycle": {
+    "health_check": {
+      "interval_sec": 60
+    }
+  },
+  "secrets": [
+    {
+      "name": "workday_connections",
+      "description": "JSON list of connected Workday tenants and encrypted credentials. Managed only through connect_workday and disconnect_workday.",
+      "required": true,
+      "write_mode": "both",
+      "max_bytes": 65536,
+      "scope": "user",
+      "rotation_hint_days": 90
+    }
+  ],
+  "panels": [
+    {
+      "panel_id": "secrets",
+      "slot": "right",
+      "title": "Secrets",
+      "tree": {},
+      "icon": "KeyRound",
+      "refresh": "manual",
+      "center_overlay": false
+    },
+    {
+      "panel_id": "workday_connect",
+      "slot": "left",
+      "title": "Workday",
+      "tree": {},
+      "icon": "🟦",
+      "refresh": "manual",
+      "center_overlay": false,
+      "default_width": 340,
+      "min_width": 280,
+      "max_width": 460
+    },
+    {
+      "panel_id": "workday_connect_help",
+      "slot": "center",
+      "title": "How to connect Workday",
+      "tree": {},
+      "icon": "",
+      "refresh": "manual",
+      "center_overlay": true
+    },
+    {
+      "panel_id": "workday_center",
+      "slot": "center",
+      "title": "Workday",
+      "tree": {},
+      "icon": "🟦",
+      "refresh": "manual",
+      "center_overlay": true
+    },
+    {
+      "panel_id": "workday_settings",
+      "slot": "center",
+      "title": "Workday settings",
+      "tree": {},
+      "icon": "settings",
+      "refresh": "manual",
+      "center_overlay": true
+    }
+  ]
+}
