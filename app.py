@@ -58,3 +58,12 @@ async def health_check(ctx) -> dict:
         "healthy": True,
         "detail": f"{count} Workday tenant connection(s) saved." if count else "Not connected yet — run connect_workday.",
     }
+
+
+@ext.on_install
+async def on_install(ctx) -> None:
+    """Record the expected first-install state without contacting Workday."""
+    await ctx.log(
+        "Workday Connector installed — awaiting a tenant-authorized REST OAuth "
+        "or Workday Web Services connection through connect_workday."
+    )
