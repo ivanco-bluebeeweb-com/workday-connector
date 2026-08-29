@@ -101,6 +101,43 @@ def _body_or_empty(resp):
     return resp.body if isinstance(resp.body, (dict, list, str)) else {}
 
 
+_TOKEN_CACHE = "workday_token_cache"
+_TOKEN_CACHE_TTL_SECONDS = 1500  # 25 min: Workday's client-credentials token response does not
+# return expires_in, so there is no provider-stated TTL to trust. This conservative fixed window
+# avoids re-requesting a token on every single tool call (AUTH_AND_CREDENTIALS_STANDARD.md Part
+# B3 -- repeated client-credentials token requests risk hitting the token endpoint's own rate
+# limit during bulk operations) while staying safely under typical session lifetimes.
+
+
+async def _cached_token(ctx, conn_id: str) -> str:
+    import time as _time
+    if not conn_id:
+        return ""
+    page = await ctx.store.query(_TOKEN_CACHE, where={"connection_id": conn_id}, limit=1)
+    if not page.data:
+        return ""
+    doc = page.data[0].data
+    if int(doc.get("expires_at", 0)) <= int(_time.time()):
+        return ""
+    return doc.get("access_token", "")
+
+
+async def _store_token(ctx, conn_id: str, access_token: str) -> None:
+    import time as _time
+    if not conn_id:
+        return
+    page = await ctx.store.query(_TOKEN_CACHE, where={"connection_id": conn_id}, limit=1)
+    doc = {
+        "connection_id": conn_id,
+        "access_token": access_token,
+        "expires_at": int(_time.time()) + _TOKEN_CACHE_TTL_SECONDS,
+    }
+    if page.data:
+        await ctx.store.update(_TOKEN_CACHE, page.data[0].id, doc)
+    else:
+        await ctx.store.create(_TOKEN_CACHE, doc)
+
+
 async def get_oauth_token(ctx, token_url: str, client_id: str, client_secret: str, scope: str = "") -> str:
     url = validate_base_url(token_url)
     form = {"grant_type": "client_credentials"}
@@ -122,13 +159,17 @@ async def get_oauth_token(ctx, token_url: str, client_id: str, client_secret: st
 async def rest_request(ctx, connection: dict, method: str, path: str, *, params: dict | None = None, json: dict | None = None, action: str = ""):
     base_url = validate_base_url(connection.get("api_base_url", ""))
     relative_path = validate_relative_path(path)
-    token = await get_oauth_token(
-        ctx,
-        connection.get("token_url", ""),
-        connection.get("client_id", ""),
-        connection.get("client_secret", ""),
-        connection.get("scope", ""),
-    )
+    conn_id = connection.get("id", "")
+    token = await _cached_token(ctx, conn_id)
+    if not token:
+        token = await get_oauth_token(
+            ctx,
+            connection.get("token_url", ""),
+            connection.get("client_id", ""),
+            connection.get("client_secret", ""),
+            connection.get("scope", ""),
+        )
+        await _store_token(ctx, conn_id, token)
     kwargs: dict = {"headers": {"Authorization": f"Bearer {token}", "Accept": "application/json"}}
     if params:
         kwargs["params"] = {k: v for k, v in params.items() if v is not None and v != ""}

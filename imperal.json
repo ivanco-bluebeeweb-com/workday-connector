@@ -1,6 +1,6 @@
 {
   "manifest_schema_version": 3,
-  "sdk_version": "5.11.0",
+  "sdk_version": "5.13.1",
   "app_id": "workday-connector",
   "version": "0.1.0",
   "name": "Workday",
@@ -4001,5 +4001,39 @@
       "refresh": "manual",
       "center_overlay": true
     }
-  ]
+  ],
+  "pricing": {
+    "model": "per_action",
+    "currency": "tokens",
+    "monthly_price": 0,
+    "free_tools": [
+      "connect_workday",
+      "disconnect_workday",
+      "list_connections"
+    ],
+    "tool_prices": {
+      "connect_workday": 0,
+      "disconnect_workday": 0,
+      "list_connections": 0,
+      "get_workday_capabilities": 8,
+      "list_workday_records": 8,
+      "get_workday_record": 8,
+      "create_workday_record": 16,
+      "update_workday_record": 16,
+      "delete_workday_record": 16,
+      "list_workers": 8,
+      "list_organizations": 8,
+      "list_business_process_events": 8,
+      "get_business_process_event": 8,
+      "execute_business_process_action": 20,
+      "invoke_workday_wws_operation": 20,
+      "run_workday_report": 16,
+      "audit_workday_access": 40,
+      "get_pending_approval_queue": 20,
+      "get_worker_completeness_report": 40,
+      "get_org_change_summary": 40,
+      "bulk_update_workday_records": 40
+    },
+    "notes": "Prices follow Docs/PRICING_POLICY.md: connection management is free; external reads cost 8; standard writes cost 16; consequential workforce actions cost 20; cross-resource operational reports cost 40."
+  }
 }
