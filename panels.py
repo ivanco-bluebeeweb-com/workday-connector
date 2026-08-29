@@ -71,6 +71,9 @@ async def workday_connect_panel(ctx, **kwargs) -> ui.UINode:
         ui.Text("Connected tenants", variant="subtitle"),
         _connection_rows(connections),
         ui.Divider(),
+        ui.Button("View access & approvals", variant="primary", size="sm", full_width=True,
+                  icon="ShieldCheck", on_click=ui.Call("__panel__workday_center")),
+        ui.Divider(),
         _connect_form(),
         ui.Divider(),
         _settings_button(),
@@ -94,4 +97,44 @@ async def workday_connect_help(ctx, **kwargs) -> ui.UINode:
 
 @ext.panel("workday_center", slot="center", title="Workday", icon="🟦", center_overlay=True)
 async def workday_center_panel(ctx, **kwargs) -> ui.UINode:
-    return ui.Empty(message="Nothing to show here — use the Workday sidebar to connect a tenant or open App settings.", icon="👈")
+    """Post-connect main screen: a tenant access audit plus the pending
+    Business Process approval queue -- gives a real operational picture
+    instead of the previous empty placeholder."""
+    connections = await h._load_connections(ctx)
+    if not connections:
+        return ui.Empty(message="Connect a Workday tenant from the sidebar to see it here.", icon="🟦")
+
+    from schemas import AuditWorkdayAccessParams, PendingApprovalQueueParams
+
+    conn_id = connections[0].get("id", "")
+    body: list[ui.UINode] = [ui.Text("Access audit", variant="subtitle")]
+    audit_result = await h.audit_workday_access(ctx, AuditWorkdayAccessParams(connection_id=conn_id))
+    if audit_result.success and audit_result.data:
+        r = audit_result.data
+        body.append(ui.Stats(children=[
+            ui.Stat(label="Accessible", value=str(r.available_count)),
+            ui.Stat(label="Unavailable", value=str(r.unavailable_count)),
+        ]))
+        for c in r.checks:
+            color = "green" if c.available else "red"
+            body.append(ui.Stack(direction="h", gap=2, align="center", children=[
+                ui.Badge(label="OK" if c.available else "BLOCKED", color=color),
+                ui.Text(c.resource_path, variant="body"),
+                ui.Text(c.detail, variant="caption"),
+            ]))
+    else:
+        body.append(ui.Text("Could not run the access audit.", variant="caption"))
+
+    body.append(ui.Divider())
+    body.append(ui.Text("Pending approvals", variant="subtitle"))
+    queue_result = await h.get_pending_approval_queue(ctx, PendingApprovalQueueParams(connection_id=conn_id))
+    if queue_result.success and queue_result.data and queue_result.data.items:
+        for item in queue_result.data.items[:20]:
+            body.append(ui.Stack(direction="h", gap=2, align="center", children=[
+                ui.Badge(label=item.status or "pending", color="yellow"),
+                ui.Text(item.title or item.id, variant="body"),
+            ]))
+    else:
+        body.append(ui.Text("No pending approvals found.", variant="caption"))
+
+    return ui.Stack(direction="v", gap=3, align="stretch", children=body)
