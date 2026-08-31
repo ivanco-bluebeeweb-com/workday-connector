@@ -140,15 +140,20 @@ class WorkdayConnection(sdl.Entity):
 
 
 class ConnectionList(sdl.Entity):
+    id: str = ""
+    title: str = ""
     connections: list[WorkdayConnection] = Field(default_factory=list)
 
 
 class DeleteResult(sdl.Entity):
+    title: str = ""
     deleted: bool = False
     id: str = ""
 
 
 class Capability(sdl.Entity):
+    id: str = ""
+    title: str = ""
     resource_path: str = ""
     available: bool = False
     status_code: int = 0
@@ -156,6 +161,7 @@ class Capability(sdl.Entity):
 
 
 class CapabilityReport(sdl.Entity):
+    id: str = ""
     title: str = ""
     connection_id: str = ""
     api_mode: str = ""
@@ -170,6 +176,7 @@ class WorkdayRecord(sdl.Entity):
 
 
 class WorkdayRecordList(sdl.Entity):
+    id: str = ""
     title: str = ""
     resource_path: str = ""
     items: list[WorkdayRecord] = Field(default_factory=list)
@@ -182,6 +189,7 @@ class BusinessProcessEvent(WorkdayRecord):
 
 
 class BusinessProcessEventList(sdl.Entity):
+    id: str = ""
     title: str = ""
     items: list[BusinessProcessEvent] = Field(default_factory=list)
     total: int = 0
@@ -196,12 +204,14 @@ class ActionOutcome(sdl.Entity):
 
 
 class ApprovalQueue(sdl.Entity):
+    id: str = ""
     title: str = ""
     items: list[BusinessProcessEvent] = Field(default_factory=list)
     total: int = 0
 
 
 class AccessAudit(sdl.Entity):
+    id: str = ""
     title: str = ""
     connection_id: str = ""
     checks: list[Capability] = Field(default_factory=list)
@@ -216,18 +226,21 @@ class WorkerCompletenessRow(sdl.Entity):
 
 
 class WorkerCompletenessReport(sdl.Entity):
+    id: str = ""
     title: str = ""
     scanned: int = 0
     incomplete: list[WorkerCompletenessRow] = Field(default_factory=list)
 
 
 class OrgChangeSummary(sdl.Entity):
+    id: str = ""
     title: str = ""
     total: int = 0
     items: list[WorkdayRecord] = Field(default_factory=list)
 
 
 class WwsOperationResult(sdl.Entity):
+    id: str = ""
     title: str = ""
     service_path: str = ""
     response: str = ""
