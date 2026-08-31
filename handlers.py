@@ -138,7 +138,7 @@ async def disconnect_workday(ctx, params: ConnectionRefParams) -> ActionResult:
 @chat.function("list_connections", "List saved Workday tenant connections without exposing OAuth or WWS credentials.", action_type="read", chain_callable=True, data_model=ConnectionList, event="workday-connector.list_connections")
 async def list_connections(ctx, params: NoParams) -> ActionResult:
     """Imperal action: list_connections."""
-    return ActionResult.success(data=ConnectionList(connections=[_connection_entity(item) for item in await _load_connections(ctx)]))
+    return ActionResult.success(data=ConnectionList(connections=[_connection_entity(item) for item in await _load_connections(ctx)]), summary="Connections listed.")
 
 
 @chat.function("get_workday_capabilities", "Probe allowed tenant REST resource paths without changing Workday. Use this after connection to distinguish a denied or unavailable domain from an empty result.", action_type="read", chain_callable=True, data_model=CapabilityReport, event="workday-connector.get_workday_capabilities")
@@ -150,14 +150,14 @@ async def get_workday_capabilities(ctx, params: CapabilityProbeParams) -> Action
     paths = params.resource_paths or []
     checks: list[Capability] = []
     if connection.get("api_mode") != "rest_oauth":
-        return ActionResult.success(data=CapabilityReport(title="WWS connection readiness", connection_id=connection["id"], api_mode="wws", capabilities=[Capability(resource_path="WWS", available=True, detail="WWS is configured; invoke an explicit discovered service operation to test access.")]))
+        return ActionResult.success(data=CapabilityReport(title="WWS connection readiness", connection_id=connection["id"], api_mode="wws", capabilities=[Capability(resource_path="WWS", available=True, detail="WWS is configured; invoke an explicit discovered service operation to test access.")]), summary="Workday capabilities retrieved.")
     for path in paths:
         try:
             await _rest(ctx, connection, "get", path, params={"limit": 1}, action="probe capability")
             checks.append(Capability(resource_path=path, available=True, status_code=200, detail="Accessible"))
         except wc.ClientFail as exc:
             checks.append(Capability(resource_path=path, available=False, detail=exc.payload["error"]))
-    return ActionResult.success(data=CapabilityReport(title="Workday REST capability check", connection_id=connection["id"], api_mode="rest_oauth", capabilities=checks))
+    return ActionResult.success(data=CapabilityReport(title="Workday REST capability check", connection_id=connection["id"], api_mode="rest_oauth", capabilities=checks), summary="Workday capabilities retrieved.")
 
 
 @chat.function("list_workday_records", "List records from one tenant-approved Workday REST resource path. Use get_workday_capabilities first when the resource has not been verified.", action_type="read", chain_callable=True, data_model=WorkdayRecordList, event="workday-connector.list_workday_records")
@@ -171,7 +171,7 @@ async def list_workday_records(ctx, params: RestResourceParams) -> ActionResult:
     except wc.ClientFail as exc:
         return ActionResult.error(exc.payload["error"], code=exc.payload["error_code"], retryable=exc.payload.get("retryable", False))
     items = _items_from_body(body)
-    return ActionResult.success(data=WorkdayRecordList(title=f"{len(items)} Workday record(s)", resource_path=params.resource_path, items=[_record(params.resource_path, item) for item in items], total=len(items)))
+    return ActionResult.success(data=WorkdayRecordList(title=f"{len(items)} Workday record(s)", resource_path=params.resource_path, items=[_record(params.resource_path, item) for item in items], total=len(items)), summary="Workday records listed.")
 
 
 @chat.function("get_workday_record", "Read one record from a tenant-approved Workday REST resource path.", action_type="read", chain_callable=True, data_model=WorkdayRecord, event="workday-connector.get_workday_record")
@@ -184,7 +184,7 @@ async def get_workday_record(ctx, params: GetRestRecordParams) -> ActionResult:
         body = await _rest(ctx, connection, "get", f"{params.resource_path.rstrip('/')}/{params.record_id}", params=params.query, action="get Workday record")
     except wc.ClientFail as exc:
         return ActionResult.error(exc.payload["error"], code=exc.payload["error_code"])
-    return ActionResult.success(data=_record(params.resource_path, body, params.record_id))
+    return ActionResult.success(data=_record(params.resource_path, body, params.record_id), summary="Workday record retrieved.")
 
 
 async def _write_record(ctx, params, method: str, action: str) -> ActionResult:
@@ -241,7 +241,7 @@ async def _list_named(ctx, params, title: str) -> ActionResult:
     return ActionResult.success(data=WorkdayRecordList(
         title=f"{len(_items_from_body(body))} {title}", resource_path=params.resource_path,
         items=[_record(params.resource_path, row) for row in _items_from_body(body)], total=len(_items_from_body(body)),
-    ))
+    ), summary=" list named done.")
 
 
 @chat.function("list_workers", "List Workers from the tenant-confirmed Workers REST collection. Supports tenant-specific filtering without assuming a universal Workday URL.", action_type="read", chain_callable=True, data_model=WorkdayRecordList, event="workday-connector.list_workers")
@@ -272,7 +272,7 @@ async def list_business_process_events(ctx, params: ListBusinessProcessEventsPar
         fields = record.fields
         raw_actions = fields.get("availableActions") or fields.get("available_actions") or []
         events.append(BusinessProcessEvent(id=record.id, title=record.title, resource_path=params.resource_path, fields=fields, status=str(fields.get("status", "")), available_actions=[str(x) for x in raw_actions if isinstance(raw_actions, list)]))
-    return ActionResult.success(data=BusinessProcessEventList(title=f"{len(events)} Business Process event(s)", items=events, total=len(events)))
+    return ActionResult.success(data=BusinessProcessEventList(title=f"{len(events)} Business Process event(s)", items=events, total=len(events)), summary="Business process events listed.")
 
 
 @chat.function("get_business_process_event", "Read one Workday Business Process event, including its tenant-returned available actions.", action_type="read", chain_callable=True, data_model=BusinessProcessEvent, event="workday-connector.get_business_process_event")
@@ -287,7 +287,7 @@ async def get_business_process_event(ctx, params: GetBusinessProcessEventParams)
         return ActionResult.error(exc.payload["error"], code=exc.payload["error_code"])
     record = _record(params.resource_path, body, params.event_id)
     raw_actions = record.fields.get("availableActions") or record.fields.get("available_actions") or []
-    return ActionResult.success(data=BusinessProcessEvent(id=record.id, title=record.title, resource_path=params.resource_path, fields=record.fields, status=str(record.fields.get("status", "")), available_actions=[str(x) for x in raw_actions if isinstance(raw_actions, list)]))
+    return ActionResult.success(data=BusinessProcessEvent(id=record.id, title=record.title, resource_path=params.resource_path, fields=record.fields, status=str(record.fields.get("status", "")), available_actions=[str(x) for x in raw_actions if isinstance(raw_actions, list)]), summary="Business process event retrieved.")
 
 
 @chat.function("execute_business_process_action", "Execute one explicit Workday Business Process action (approve, deny, send back, reassign, submit). The event must expose that action as available first.", action_type="write", chain_callable=True, data_model=ActionOutcome, event="workday-connector.execute_business_process_action", effects=["workday.business_process.actioned"])
@@ -333,7 +333,7 @@ async def run_workday_report(ctx, params: RunWorkdayReportParams) -> ActionResul
     except wc.ClientFail as exc:
         return ActionResult.error(exc.payload["error"], code=exc.payload["error_code"], retryable=exc.payload.get("retryable", False))
     rows = _items_from_body(body)[:params.max_rows]
-    return ActionResult.success(data=WorkdayRecordList(title=f"{len(rows)} Workday report row(s)", resource_path=params.report_path, items=[_record(params.report_path, row) for row in rows], total=len(rows)))
+    return ActionResult.success(data=WorkdayRecordList(title=f"{len(rows)} Workday report row(s)", resource_path=params.report_path, items=[_record(params.report_path, row) for row in rows], total=len(rows)), summary="Workday report run requested.")
 
 
 @chat.function("audit_workday_access", "Build a non-destructive access audit across explicitly named tenant resource paths, showing which domains are accessible, denied or unavailable.", action_type="read", chain_callable=True, data_model=AccessAudit, event="workday-connector.audit_workday_access")
@@ -353,7 +353,7 @@ async def audit_workday_access(ctx, params: AuditWorkdayAccessParams) -> ActionR
             except wc.ClientFail as exc:
                 checks.append(Capability(resource_path=path, available=False, detail=exc.payload["error"]))
     available = sum(1 for item in checks if item.available)
-    return ActionResult.success(data=AccessAudit(title="Workday access audit", connection_id=connection["id"], checks=checks, available_count=available, unavailable_count=len(checks) - available))
+    return ActionResult.success(data=AccessAudit(title="Workday access audit", connection_id=connection["id"], checks=checks, available_count=available, unavailable_count=len(checks) - available), summary="Workday access audit ready.")
 
 
 @chat.function("get_pending_approval_queue", "Build a normalized queue of pending Workday Business Process events from a tenant-confirmed event resource. No approval is taken by this read-only action.", action_type="read", chain_callable=True, data_model=ApprovalQueue, event="workday-connector.get_pending_approval_queue")
@@ -371,7 +371,7 @@ async def get_pending_approval_queue(ctx, params: ListBusinessProcessEventsParam
         record = _record(params.resource_path, row)
         raw_actions = record.fields.get("availableActions") or record.fields.get("available_actions") or []
         events.append(BusinessProcessEvent(id=record.id, title=record.title, resource_path=params.resource_path, fields=record.fields, status=str(record.fields.get("status", "")), available_actions=[str(value) for value in raw_actions if isinstance(raw_actions, list)]))
-    return ActionResult.success(data=ApprovalQueue(title=f"{len(events)} pending Workday approval(s)", items=events, total=len(events)))
+    return ActionResult.success(data=ApprovalQueue(title=f"{len(events)} pending Workday approval(s)", items=events, total=len(events)), summary="Pending approval queue retrieved.")
 
 
 @chat.function("get_worker_completeness_report", "Flag returned worker records missing tenant-chosen non-sensitive profile fields. Never use this for compensation, banking, government ID or medical data.", action_type="read", chain_callable=True, data_model=WorkerCompletenessReport, event="workday-connector.get_worker_completeness_report")
@@ -390,7 +390,7 @@ async def get_worker_completeness_report(ctx, params: WorkerCompletenessParams) 
         missing = [name for name in params.required_fields if item.fields.get(name) in (None, "", [], {})]
         if missing:
             incomplete.append(WorkerCompletenessRow(id=item.id, title=item.title, missing_fields=missing))
-    return ActionResult.success(data=WorkerCompletenessReport(title="Worker completeness report", scanned=len(rows), incomplete=incomplete))
+    return ActionResult.success(data=WorkerCompletenessReport(title="Worker completeness report", scanned=len(rows), incomplete=incomplete), summary="Worker completeness report retrieved.")
 
 
 @chat.function("get_org_change_summary", "Summarize organization records from a tenant-confirmed collection, optionally using its supported changed-since filter.", action_type="read", chain_callable=True, data_model=OrgChangeSummary, event="workday-connector.get_org_change_summary")
@@ -407,7 +407,7 @@ async def get_org_change_summary(ctx, params: OrgChangeSummaryParams) -> ActionR
     except wc.ClientFail as exc:
         return ActionResult.error(exc.payload["error"], code=exc.payload["error_code"], retryable=exc.payload.get("retryable", False))
     rows = _items_from_body(body)
-    return ActionResult.success(data=OrgChangeSummary(title=f"{len(rows)} organization record(s)", total=len(rows), items=[_record(params.resource_path, row) for row in rows]))
+    return ActionResult.success(data=OrgChangeSummary(title=f"{len(rows)} organization record(s)", total=len(rows), items=[_record(params.resource_path, row) for row in rows]), summary="Org change summary retrieved.")
 
 
 @chat.function("bulk_update_workday_records", "Update 1–100 explicit Workday records in the same tenant-approved REST resource. Continues after individual failures and returns every outcome.", action_type="write", chain_callable=True, data_model=WorkdayRecordList, event="workday-connector.bulk_update_workday_records", effects=["workday.records.bulk_updated"])
