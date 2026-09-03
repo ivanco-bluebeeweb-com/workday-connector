@@ -14,8 +14,7 @@ import handlers as h
 
 def _settings_button() -> ui.UINode:
     return ui.Button(
-        "App settings", variant="secondary", size="sm", full_width=True,
-        icon="settings", on_click=ui.Call("__panel__workday_settings"),
+        "App settings", variant="secondary", size="sm", icon="settings", on_click=ui.Call("__panel__workday_settings"),
     )
 
 
@@ -71,8 +70,7 @@ async def workday_connect_panel(ctx, **kwargs) -> ui.UINode:
         ui.Text("Connected tenants", variant="subtitle"),
         _connection_rows(connections),
         ui.Divider(),
-        ui.Button("View access & approvals", variant="primary", size="sm", full_width=True,
-                  icon="ShieldCheck", on_click=ui.Call("__panel__workday_center")),
+        ui.Button("View access & approvals", variant="primary", size="sm", icon="ShieldCheck", on_click=ui.Call("__panel__workday_center")),
         ui.Divider(),
         _connect_form(),
         ui.Divider(),
